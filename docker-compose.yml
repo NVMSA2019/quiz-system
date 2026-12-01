@@ -1,0 +1,12 @@
+services:
+  quiz:
+    build: .
+    container_name: classroom-quiz
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      # 上线前务必修改
+      - ADMIN_PASSWORD=change-me-please
+    volumes:
+      - ./data:/app/data

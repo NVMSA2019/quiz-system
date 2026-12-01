@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>教师后台 · 随堂测试</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f6ef7'/%3E%3Cpath d='M18 33l9 9 19-20' stroke='white' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body class="admin-body">
+  <div id="loadingView" class="login-wrap">
+    <div class="empty-state">正在加载…</div>
+  </div>
+
+  <div id="loginView" class="login-wrap hidden">
+    <form class="login-card" id="loginForm">
+      <h2>教师后台</h2>
+      <p>请输入管理密码进入题库与成绩管理</p>
+      <div class="field">
+        <label for="pwd">管理密码</label>
+        <input id="pwd" class="input" type="password" autocomplete="current-password" placeholder="请输入密码">
+      </div>
+      <div class="login-err" id="loginErr"></div>
+      <button class="btn btn-primary" type="submit" style="width:100%">登录</button>
+    </form>
+  </div>
+
+  <div id="adminView" class="hidden">
+    <header class="admin-top">
+      <div class="admin-top-inner">
+        <div class="admin-brand"><div class="logo">Q</div>随堂测试 · 教师后台</div>
+        <div class="admin-tabs" id="tabs">
+          <button type="button" data-tab="edit" class="active">题库</button>
+          <button type="button" data-tab="subs">答题情况 <span id="subCountBadge" class="pill pill-gray" style="margin-left:4px">0</span></button>
+          <button type="button" data-tab="stats">统计</button>
+        </div>
+        <div class="spacer"></div>
+        <select id="statusSelect" class="status-select" title="测试状态">
+          <option value="draft">草稿 · 未开放</option>
+          <option value="open">开放答题中</option>
+          <option value="closed">已结束</option>
+        </select>
+        <a class="btn btn-sm" href="/" target="_blank">学生入口</a>
+        <button type="button" class="btn btn-sm" id="logoutBtn">退出</button>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <!-- 题库 -->
+      <section class="admin-panel active" id="tab-edit">
+        <div class="entry-share">
+          <div class="qr-box" id="qrBox"></div>
+          <div class="info">
+            <div class="label">学生扫码或打开链接答题（手机连同一网络 / 公网地址均可）</div>
+            <div class="link-row">
+              <code id="studentUrl">—</code>
+              <button type="button" class="btn btn-sm" id="copyLinkBtn">复制链接</button>
+            </div>
+            <div class="hint" id="shareHint">修改状态为“开放答题中”后，学生才能进入答题。</div>
+          </div>
+        </div>
+
+        <div class="editor-grid">
+          <div class="panel-card">
+            <div class="panel-head">
+              <span>题库 Markdown</span>
+              <span class="spacer"></span>
+              <label class="btn btn-sm" style="cursor:pointer">导入 .md
+                <input type="file" id="mdFile" accept=".md,.markdown,.txt,text/markdown,text/plain" style="display:none">
+              </label>
+              <button type="button" class="btn btn-sm" id="templateBtn">插入模板</button>
+              <button type="button" class="btn btn-sm" id="reloadBtn">还原已保存</button>
+            </div>
+            <textarea id="mdInput" class="md-editor" spellcheck="false" placeholder="在这里粘贴或编写 Markdown 题库…"></textarea>
+          </div>
+          <div class="panel-card">
+            <div class="panel-head">
+              <span>实时预览</span>
+              <span class="spacer"></span>
+              <span class="pill pill-gray" id="quizSummary">—</span>
+            </div>
+            <div class="panel-body preview-scroll">
+              <div class="md" id="preview"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="editor-lower">
+          <div class="field">
+            <label for="durationInput">限时（分钟，0 为不限时）</label>
+            <input id="durationInput" class="input" type="number" min="0" max="300" step="1" style="width:120px">
+          </div>
+          <label class="check-line"><input type="checkbox" id="showResultInput"> 提交后立即显示得分与解析</label>
+          <div class="spacer"></div>
+          <span class="answer-tip" id="saveHint"></span>
+          <button type="button" class="btn" id="saveDraftBtn">保存草稿</button>
+          <button type="button" class="btn btn-primary" id="saveOpenBtn">保存并开放答题</button>
+        </div>
+
+        <div class="warn-box hidden" id="warnBox"></div>
+
+        <div class="tips-box">
+          <b>题库格式</b>：每次 <code>## 题目标题 | 类型 | 分值</code> 开始一道题；类型支持 判断 / 填空 / 简答 / 计算；<br>
+          <code>答案：</code> 判断题填 对/错；填空题多空用 <code>；</code> 分隔、同一空的多种写法用 <code>|</code> 分隔；简答题填关键词（<code>；</code> 分隔，命中比例给分）；计算题填数值，可加 <code>容差：0.01</code>；<br>
+          正文可用 Markdown、表格、代码块，公式用 <code>$...$</code> 或 <code>$$...$$</code>；填空处用连续下划线 <code>____</code> 表示。<code>解析：</code> 会在学生提交后展示。
+        </div>
+      </section>
+
+      <!-- 答题情况 -->
+      <section class="admin-panel" id="tab-subs">
+        <div class="stat-grid" id="statCards"></div>
+        <div class="table-wrap">
+          <div class="table-toolbar">
+            <b style="font-size:14px">答题记录</b>
+            <input id="searchInput" class="input" style="width:180px;padding:6px 10px;font-size:13px" placeholder="搜索姓名…">
+            <span class="spacer"></span>
+            <span class="answer-tip" id="refreshHint"></span>
+            <button type="button" class="btn btn-sm" id="refreshBtn">刷新</button>
+            <button type="button" class="btn btn-sm" id="exportBtn">导出 CSV</button>
+            <button type="button" class="btn btn-sm btn-danger" id="resetBtn">清空记录</button>
+          </div>
+          <div class="table-scroll" id="subsTable"></div>
+        </div>
+      </section>
+
+      <!-- 统计 -->
+      <section class="admin-panel" id="tab-stats">
+        <div class="stat-grid" id="statCards2"></div>
+        <div class="two-col">
+          <div class="chart-card">
+            <h3>每题平均得分率</h3>
+            <div id="perQuestionChart"></div>
+          </div>
+          <div class="chart-card">
+            <h3>分数段分布</h3>
+            <div id="distChart"></div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3>题目得分明细</h3>
+          <div class="table-scroll" id="questionStatsTable"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toast" class="toast"></div>
+
+  <script src="/vendor/katex/katex.min.js"></script>
+  <script src="/vendor/qrcode.js"></script>
+  <script src="/js/md.js"></script>
+  <script src="/js/admin.js"></script>
+</body>
+</html>

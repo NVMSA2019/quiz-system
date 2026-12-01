@@ -1,0 +1,13 @@
+{
+  "name": "classroom-quiz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "课堂随堂测试：Markdown 题库、学生答题、拍照上传、自动判分与统计",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

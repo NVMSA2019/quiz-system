@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: classroom-quiz
+    runtime: node
+    buildCommand: npm install
+    startCommand: node server.js
+    plan: free
+    envVars:
+      - key: ADMIN_PASSWORD
+        value: teacher2026
